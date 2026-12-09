@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
@@ -13,7 +13,6 @@ import {
   VolumeX,
 } from "lucide-react";
 import {
-  getYouTubeBackgroundEmbedUrl,
   HERO_BACKGROUND_VIDEO,
   OFFICIAL_SHOWREELS,
 } from "@/lib/media";
@@ -35,24 +34,40 @@ function getEmbedServerSnapshot(): boolean {
   return false;
 }
 
+function subscribeMobileQuery(callback: () => void): () => void {
+  const mq = window.matchMedia("(max-width: 767px)");
+  mq.addEventListener("change", callback);
+  return () => mq.removeEventListener("change", callback);
+}
+
+function getMobileSnapshot(): boolean {
+  return window.matchMedia("(max-width: 767px)").matches;
+}
+
+function getMobileServerSnapshot(): boolean {
+  return false;
+}
+
 export function HeroSection() {
   const { openVideo } = useShowreel();
   const prefersReducedMotion = useReducedMotion();
 
   const videoRef = useRef<HTMLVideoElement>(null);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(true);
   const [videoReady, setVideoReady] = useState(false);
+
   const networkAllowsEmbed = useSyncExternalStore(
     emptySubscribe,
     getEmbedCapabilitySnapshot,
     getEmbedServerSnapshot
   );
 
-  const hasNativeStream = Boolean(
-    HERO_BACKGROUND_VIDEO.mp4Url || HERO_BACKGROUND_VIDEO.webmUrl
+  const isMobileViewport = useSyncExternalStore(
+    subscribeMobileQuery,
+    getMobileSnapshot,
+    getMobileServerSnapshot
   );
 
   const mainShowreel =
@@ -61,54 +76,48 @@ export function HeroSection() {
   const latestShowreel =
     OFFICIAL_SHOWREELS.find((v) => v.id === "showreel-2025") ?? mainShowreel;
 
-  const youtubeBgUrl = useMemo(
-    () =>
-      getYouTubeBackgroundEmbedUrl(HERO_BACKGROUND_VIDEO.youtubeFallbackId),
-    []
-  );
+  const showLiveVideo = networkAllowsEmbed && !prefersReducedMotion;
 
-  const sendYouTubeCommand = useCallback((func: string) => {
-    const win = iframeRef.current?.contentWindow;
-    if (!win) return;
-    win.postMessage(
-      JSON.stringify({ event: "command", func, args: [] }),
-      "*"
-    );
-  }, []);
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el || !showLiveVideo) return;
+    el.muted = muted;
+    el.playsInline = true;
+    if (!paused && el.paused) {
+      void el.play().catch(() => {
+        // Fallback still poster remains visible if browser strictly blocks autoplay
+      });
+    }
+  }, [showLiveVideo, paused, muted, isMobileViewport]);
 
   const togglePlay = () => {
+    const el = videoRef.current;
     const nextPaused = !paused;
     setPaused(nextPaused);
-    if (hasNativeStream && videoRef.current) {
-      if (nextPaused) {
-        videoRef.current.pause();
-      } else {
-        void videoRef.current.play();
-      }
+    if (!el) return;
+    if (nextPaused) {
+      el.pause();
     } else {
-      sendYouTubeCommand(nextPaused ? "pauseVideo" : "playVideo");
+      void el.play().catch(() => {});
     }
   };
 
   const toggleMute = () => {
+    const el = videoRef.current;
     const nextMuted = !muted;
     setMuted(nextMuted);
-    if (hasNativeStream && videoRef.current) {
-      videoRef.current.muted = nextMuted;
-    } else {
-      sendYouTubeCommand(nextMuted ? "mute" : "unMute");
+    if (el) {
+      el.muted = nextMuted;
     }
   };
-
-  const showLiveVideo = networkAllowsEmbed && !prefersReducedMotion;
 
   return (
     <section
       aria-label="DigiBricks VFX Studio Showreel Hero"
       className="relative min-h-[100svh] w-full overflow-hidden bg-[#09090B] text-[#F4F3EF] flex flex-col justify-end"
     >
-      {/* Static high-res showreel poster fallback (immediate LCP & reduced-motion frame) */}
-      <div className="absolute inset-0">
+      {/* Background Video & Static Poster Fallback Layer (non-interactive, zero provider chrome) */}
+      <div className="pointer-events-none select-none absolute inset-0 overflow-hidden">
         <Image
           src={HERO_BACKGROUND_VIDEO.posterImage}
           alt={HERO_BACKGROUND_VIDEO.posterAlt}
@@ -118,50 +127,52 @@ export function HeroSection() {
           className="object-cover object-center opacity-85"
         />
 
-        {/* Native MP4/WebM background loop when client media is configured */}
-        {showLiveVideo && hasNativeStream ? (
+        {showLiveVideo ? (
           <video
+            key={isMobileViewport ? "hero-mobile" : "hero-desktop"}
             ref={videoRef}
+            data-hero-bg-video="true"
             autoPlay
             muted={muted}
             loop
             playsInline
+            controls={false}
+            disablePictureInPicture
+            disableRemotePlayback
+            controlsList="nodownload noplaybackrate noremoteplayback"
+            aria-hidden="true"
+            tabIndex={-1}
             preload="metadata"
             poster={HERO_BACKGROUND_VIDEO.posterImage}
+            onLoadedData={() => setVideoReady(true)}
             onCanPlay={() => setVideoReady(true)}
             className={cn(
-              "absolute inset-0 h-full w-full object-cover transition-opacity duration-700",
+              "pointer-events-none select-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700",
               videoReady ? "opacity-95" : "opacity-0"
             )}
           >
-            {HERO_BACKGROUND_VIDEO.webmUrl ? (
-              <source src={HERO_BACKGROUND_VIDEO.webmUrl} type="video/webm" />
-            ) : null}
-            {HERO_BACKGROUND_VIDEO.mp4Url ? (
-              <source src={HERO_BACKGROUND_VIDEO.mp4Url} type="video/mp4" />
-            ) : null}
+            {isMobileViewport && HERO_BACKGROUND_VIDEO.mobileMp4Url ? (
+              <source
+                src={HERO_BACKGROUND_VIDEO.mobileMp4Url}
+                type="video/mp4"
+              />
+            ) : (
+              <>
+                {HERO_BACKGROUND_VIDEO.webmUrl ? (
+                  <source
+                    src={HERO_BACKGROUND_VIDEO.webmUrl}
+                    type="video/webm"
+                  />
+                ) : null}
+                {HERO_BACKGROUND_VIDEO.mp4Url ? (
+                  <source
+                    src={HERO_BACKGROUND_VIDEO.mp4Url}
+                    type="video/mp4"
+                  />
+                ) : null}
+              </>
+            )}
           </video>
-        ) : null}
-
-        {/* Official DigiBricks YouTube ShowReel muted background canvas */}
-        {showLiveVideo && !hasNativeStream ? (
-          <div
-            aria-hidden="true"
-            className={cn(
-              "pointer-events-none absolute inset-0 overflow-hidden transition-opacity duration-1000",
-              videoReady ? "opacity-95" : "opacity-0"
-            )}
-          >
-            <iframe
-              ref={iframeRef}
-              src={youtubeBgUrl}
-              title="DigiBricks Official VFX Showreel Background"
-              allow="autoplay; encrypted-media"
-              tabIndex={-1}
-              onLoad={() => setVideoReady(true)}
-              className="absolute left-1/2 top-1/2 h-[56.25vw] min-h-[115%] w-[177.78vh] min-w-[115%] -translate-x-1/2 -translate-y-1/2 border-0"
-            />
-          </div>
         ) : null}
 
         {/* Lightened cinema scrims keeping showreel bright while preserving contrast */}
@@ -211,7 +222,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Bottom Cinema Rule: Metadata + Background Video Controls */}
+        {/* Bottom Cinema Rule: Metadata + Custom Background Video Controls */}
         <div className="mt-12 flex flex-col gap-4 border-t border-white/15 pt-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 meta-label text-[#B4B4BC]">
             <span>Kochi, Kerala · Est. 2009</span>

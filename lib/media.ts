@@ -16,22 +16,29 @@ export interface VideoAsset {
 }
 
 export interface HeroBackgroundSource {
-  /** Optional local or CDN MP4 loop when supplied by client (e.g. /videos/hero-reel.mp4) */
-  mp4Url?: string;
-  /** Optional WebM loop for smaller payload */
+  /** Primary desktop VP9 WebM stream (optional override via NEXT_PUBLIC_HERO_VIDEO_WEBM for CDN/R2) */
   webmUrl?: string;
-  /** Official DigiBricks YouTube reel ID used for silent looping cinema canvas when no MP4 is configured */
+  /** Compatibility H.264 MP4 stream (optional override via NEXT_PUBLIC_HERO_VIDEO_MP4) */
+  mp4Url?: string;
+  /** Lightweight mobile H.264 MP4 stream (optional override via NEXT_PUBLIC_HERO_VIDEO_MOBILE_MP4) */
+  mobileMp4Url?: string;
+  /** Official DigiBricks YouTube reel ID retained for the Watch Showreel modal player */
   youtubeFallbackId: string;
   posterImage: string;
   posterAlt: string;
 }
 
 export const HERO_BACKGROUND_VIDEO: HeroBackgroundSource = {
-  mp4Url: process.env.NEXT_PUBLIC_HERO_VIDEO_MP4 || undefined,
-  webmUrl: process.env.NEXT_PUBLIC_HERO_VIDEO_WEBM || undefined,
+  webmUrl:
+    process.env.NEXT_PUBLIC_HERO_VIDEO_WEBM || "/videos/hero-showreel.webm",
+  mp4Url:
+    process.env.NEXT_PUBLIC_HERO_VIDEO_MP4 || "/videos/hero-showreel.mp4",
+  mobileMp4Url:
+    process.env.NEXT_PUBLIC_HERO_VIDEO_MOBILE_MP4 ||
+    "/videos/hero-showreel-mobile.mp4",
   youtubeFallbackId: "PnoJaVxTqR8",
-  posterImage: "/videos/showreel-2022.webp",
-  posterAlt: "DigiBricks Entertainment official VFX showreel frame",
+  posterImage: "/videos/hero-poster.webp",
+  posterAlt: "DigiBricks Entertainment official 2022 VFX showreel frame",
 };
 
 export function getYouTubeEmbedUrl(videoId: string, autoplay = true): string {
@@ -45,15 +52,15 @@ export function getYouTubeEmbedUrl(videoId: string, autoplay = true): string {
 }
 
 export function getYouTubeBackgroundEmbedUrl(videoId: string): string {
+  // Intentionally omit `playlist` and `loop`: passing `playlist=` places YouTube's
+  // embed into playlist mode, which forces center Previous / Play-Pause / Next
+  // controls whenever buffering or paused. Looping is handled manually via JS API.
   const params = new URLSearchParams({
     autoplay: "1",
     mute: "1",
-    loop: "1",
-    playlist: videoId,
     controls: "0",
-    showinfo: "0",
+    fs: "0",
     rel: "0",
-    modestbranding: "1",
     iv_load_policy: "3",
     disablekb: "1",
     playsinline: "1",

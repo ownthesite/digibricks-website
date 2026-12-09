@@ -161,3 +161,15 @@ body {
   outline: 2px solid var(--accent-primary);
   outline-offset: 3px;
 }
+
+/* Suppress all browser native shadow-DOM media controls on ambient hero video */
+video[data-hero-bg-video="true"]::-webkit-media-controls,
+video[data-hero-bg-video="true"]::-webkit-media-controls-enclosure,
+video[data-hero-bg-video="true"]::-webkit-media-controls-panel,
+video[data-hero-bg-video="true"]::-webkit-media-controls-start-playback-button,
+video[data-hero-bg-video="true"]::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+  -webkit-appearance: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
