@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T15:02:00.000Z",
+  "title": "Design System: DigiBricks VFX Studio & Academy",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Crimson Projection",
+        "canonical": "#d81e3e",
+        "tonalRamp": ["#3a0710", "#680d1e", "#94142b", "#b91e30", "#d81e3e", "#e84a64", "#f38395", "#fbd0d7"]
+      },
+      "screening-black": {
+        "role": "neutral",
+        "displayName": "Screening Black",
+        "canonical": "#09090b",
+        "tonalRamp": ["#09090b", "#131316", "#1e1e24", "#2c2c34", "#45454f", "#6e6e7a", "#a1a1aa", "#e4e4e7"]
+      },
+      "gallery-paper": {
+        "role": "neutral",
+        "displayName": "Gallery Paper",
+        "canonical": "#f7f5f1",
+        "tonalRamp": ["#201f1d", "#3d3b37", "#5c5a54", "#85827a", "#ada99f", "#d4d1c8", "#eae8e2", "#f7f5f1"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Barlow Condensed Hero", "purpose": "Homepage hero thesis in bold uppercase condensed." },
+      "headline": { "displayName": "Barlow Condensed Section", "purpose": "Interior page titles and alternating chapter headers." },
+      "title": { "displayName": "Barlow Condensed Title", "purpose": "Filmography titles, pipeline stages, and Academy pillars." },
+      "body": { "displayName": "Manrope Body", "purpose": "Navigation, buttons, studio copy, and form text (50-65ch)." },
+      "label": { "displayName": "JetBrains Mono Label", "purpose": "Tabular years, indices, durations, and technical metadata." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "ease-editorial", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Restrained shutter settle and poster hover scale." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Sharp rectangular crimson action button for primary showreel and enquiry conversions.",
+      "html": "<button class=\"ds-btn-primary\">WATCH SHOWREEL</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 28px; background: #d81e3e; color: #ffffff; border: none; border-radius: 0; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; transition: background-color 0.2s ease; } .ds-btn-primary:hover { background: #b91e30; } .ds-btn-primary:focus-visible { outline: 2px solid #d81e3e; outline-offset: 3px; }"
+    },
+    {
+      "name": "Editorial Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline-paper",
+      "description": "Sharp rectangular outline button for secondary desk actions.",
+      "html": "<a href=\"#academy\" class=\"ds-btn-outline\">VFX ACADEMY</a>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 24px; background: transparent; color: #0b0b0d; border: 1px solid #0b0b0d; border-radius: 0; font-family: Manrope, sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; transition: border-color 0.2s ease, color 0.2s ease; } .ds-btn-outline:hover { border-color: #d81e3e; color: #b11b2e; }"
+    },
+    {
+      "name": "Poster Exhibition Plate",
+      "kind": "card",
+      "description": "Uncropped 2:3 film poster container with hairline-ruled billing caption below.",
+      "html": "<div class=\"ds-poster-plate\"><div class=\"ds-poster-frame\">2:3 POSTER</div><div class=\"ds-poster-meta\"><h3>VAZHAKKU</h3><p>2022 · MALAYALAM · SANAL KUMAR SASIDHARAN</p></div></div>",
+      "css": ".ds-poster-plate { width: 240px; font-family: Manrope, sans-serif; } .ds-poster-frame { aspect-ratio: 2/3; border: 1px solid #d4d1c8; background: #131316; color: #f4f3ef; display: flex; align-items: center; justify-content: center; font-size: 12px; letter-spacing: 0.14em; } .ds-poster-meta { margin-top: 14px; border-top: 1px solid #d4d1c8; padding-top: 12px; } .ds-poster-meta h3 { margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 700; text-transform: uppercase; color: #0b0b0d; } .ds-poster-meta p { margin: 4px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #5c5c64; }"
+    },
+    {
+      "name": "Form Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Sharp 0px hairline-bordered form input.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Your full name\" />",
+      "css": ".ds-input { height: 44px; width: 100%; border: 1px solid #d4d1c8; border-radius: 0; background: #f7f5f1; color: #0b0b0d; padding: 0 14px; font-size: 14px; } .ds-input:focus { outline: none; border-color: #d81e3e; }"
+    },
+    {
+      "name": "Directory Navigation Link",
+      "kind": "nav",
+      "description": "Uppercase tracked Manrope header navigation item with active crimson bottom rule.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-link ds-nav-active\" href=\"#\">WORK</a><a class=\"ds-nav-link\" href=\"#\">ACADEMY</a></nav>",
+      "css": ".ds-nav { display: flex; gap: 28px; background: #09090b; padding: 16px 24px; } .ds-nav-link { position: relative; padding: 8px 0; font-family: Manrope, sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: #b4b4bc; text-decoration: none; } .ds-nav-active { color: #f4f3ef; border-bottom: 2px solid #d81e3e; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Screening Room Monograph",
+    "overview": "DigiBricks pairs the stark tonal contrast of a theatrical screening room and carbonized studio craft with bold condensed cinematic display typography and clean editorial spacing. Full-bleed motion footage leads with lightened edge scrims for clarity, while alternating dark and warm-white chapters give uncropped film posters, production pipelines, Kerala State Award recognition, and Kochi VFX Academy mentorship generous breathing room.\n\nThe system preserves the official DigiBricks geometric emblem alongside bold uppercase condensed wordmarks, while refusing rounded SaaS card grids, glowing borders, purple gradients, pill badges, eyebrow labels above headings, and distressed textures.",
+    "keyCharacteristics": [
+      "Unframed 100svh showreel canvas with lightened scrims and zero card shells",
+      "Alternating screening-black and warm silver-paper editorial spreads",
+      "Bold upright Barlow Condensed (600-800) headings anchored by Manrope body prose and tabular JetBrains Mono metadata",
+      "Restrained crimson (primary) reserved strictly for primary conversions, live playback cues, and active route underlines"
+    ],
+    "rules": [
+      { "name": "The Single Signal Rule", "body": "Crimson never serves as a decorative wash or background gradient; it marks only the primary action, the active route underline, and live media states.", "section": "colors" },
+      { "name": "The No-Eyebrow Rule", "body": "Headings stand unencumbered; supporting metadata belongs beside the heading, inside a hairline specification ledger, or beneath poster plates.", "section": "typography" },
+      { "name": "The Zero-Shadow Rule", "body": "Never add drop shadows, frosted glass backdrops, or glowing halos to cards, headers, or navigation controls.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep hero video full-viewport with static poster fallback, lightened edge scrims, Pause/Play and Mute/Unmute controls, and prefers-reduced-motion static-still handling.",
+      "Do preserve 1px hairline divisions between columns and sequential rows instead of enclosing items in rounded boxes.",
+      "Do keep uncropped film posters free of overlaid paragraphs or gradient washes."
+    ],
+    "donts": [
+      "Don't place rounded cards (rounded-lg), pill badges (rounded-full), or bento grids anywhere in the layout.",
+      "Don't place small uppercase eyebrow kickers above h1, h2, or h3 headings or add decorative italic styling to headings.",
+      "Don't fabricate unverified film credits, Academy syllabi/fees, project counters, or stock imagery."
+    ]
+  }
+}

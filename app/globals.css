@@ -1,26 +1,163 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-primary: #f7f5f1;
+  --bg-secondary: #eae8e2;
+  --bg-card: #ffffff;
+  --border-subtle: #d4d1c8;
+  --text-heading: #0b0b0d;
+  --text-body: #3f3f46;
+  --text-muted: #5c5c64;
+  --accent-primary: #d81e3e;
+  --accent-hover: #b91e30;
+  --accent-text: #b11b2e;
+  --btn-text: #ffffff;
+  --surface-ink: #09090b;
+  --surface-ink-elevated: #131316;
+  --surface-paper: #f7f5f1;
+  --surface-paper-muted: #eae8e2;
+}
+
+.dark {
+  --bg-primary: #09090b;
+  --bg-secondary: #131316;
+  --bg-card: #17171b;
+  --border-subtle: #26262b;
+  --text-heading: #f4f3ef;
+  --text-body: #b4b4bc;
+  --text-muted: #84848e;
+  --accent-primary: #d81e3e;
+  --accent-hover: #b91e30;
+  --accent-text: #f0445e;
+  --btn-text: #ffffff;
+  --surface-ink: #09090b;
+  --surface-ink-elevated: #131316;
+  --surface-paper: #f7f5f1;
+  --surface-paper-muted: #eae8e2;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-card: var(--bg-card);
+  --color-border-subtle: var(--border-subtle);
+  --color-text-heading: var(--text-heading);
+  --color-text-body: var(--text-body);
+  --color-text-muted: var(--text-muted);
+  --color-crimson: var(--accent-primary);
+  --color-crimson-deep: var(--accent-hover);
+  --color-crimson-text: var(--accent-text);
+  --color-surface-ink: var(--surface-ink);
+  --color-surface-ink-elevated: var(--surface-ink-elevated);
+  --color-surface-paper: var(--surface-paper);
+  --color-surface-paper-muted: var(--surface-paper-muted);
+  --font-display: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  --font-sans: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+  scrollbar-color: #4b4b54 transparent;
+  scrollbar-width: thin;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-body);
+  font-family: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  caret-color: var(--accent-primary);
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: #d81e3e;
+  color: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #4b4b54;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #d81e3e;
+}
+
+/* Editorial typography scales */
+.text-hero {
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  font-size: clamp(3rem, 6vw, 6rem);
+  line-height: 0.92;
+  letter-spacing: -0.015em;
+  font-weight: 800;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.text-page-title {
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  font-size: clamp(2.5rem, 4.8vw, 4.75rem);
+  line-height: 0.94;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.text-section-title {
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  font-size: clamp(2.125rem, 3.6vw, 3.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.005em;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.text-project-title {
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.meta-label {
+  font-family: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  font-weight: 500;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+/* Accessible focus outline */
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 3px;
 }

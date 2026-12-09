@@ -30,12 +30,28 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files (preserve .env.example)
 .env*
+!.env.example
 
 # vercel
 .vercel
 
-# typescript
+# typescript & build caches
 *.tsbuildinfo
 next-env.d.ts
+.cache/
+.turbo/
+
+# temporary files & logs
+*.log
+*.tmp
+*.temp
+
+# official raw source assets & internal audit reports
+/Digibricks Assets/
+/_reports/
+
+# local tool caches
+/.impeccable/hook.cache.json
+/.impeccable/config.local.json
