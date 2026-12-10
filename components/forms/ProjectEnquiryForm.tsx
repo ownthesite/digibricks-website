@@ -185,7 +185,7 @@ export function ProjectEnquiryForm({
             htmlFor="company"
             className="block meta-label text-text-heading mb-2"
           >
-            Company / Production House
+            {isAcademy ? "City / Current Qualification" : "Company / Production House"}
           </label>
           <input
             id="company"
@@ -193,7 +193,11 @@ export function ProjectEnquiryForm({
             type="text"
             value={company}
             onChange={(e) => setCompany(e.target.value)}
-            placeholder="Studio, agency, or banner (optional)"
+            placeholder={
+              isAcademy
+                ? "Kochi, Graduate / Working Artist (optional)"
+                : "Studio, agency, or banner (optional)"
+            }
             className="h-11 w-full border border-border-subtle bg-bg-primary px-3.5 text-sm text-text-heading placeholder:text-text-muted focus:border-crimson focus:outline-none"
           />
         </div>
@@ -214,7 +218,7 @@ export function ProjectEnquiryForm({
             onChange={(e) => setEmail(e.target.value)}
             aria-invalid={Boolean(fieldErrors.email)}
             aria-describedby={fieldErrors.email ? "email-error" : undefined}
-            placeholder="you@productionhouse.com"
+            placeholder={isAcademy ? "you@example.com" : "you@productionhouse.com"}
             className="h-11 w-full border border-border-subtle bg-bg-primary px-3.5 text-sm text-text-heading placeholder:text-text-muted focus:border-crimson focus:outline-none"
           />
           {fieldErrors.email?.[0] ? (
@@ -279,7 +283,8 @@ export function ProjectEnquiryForm({
             htmlFor="timeline"
             className="block meta-label text-text-heading mb-2"
           >
-            Estimated Timeline <span className="text-crimson">*</span>
+            {isAcademy ? "Preferred Join Window" : "Estimated Timeline"}{" "}
+            <span className="text-crimson">*</span>
           </label>
           <select
             id="timeline"
@@ -304,7 +309,9 @@ export function ProjectEnquiryForm({
           htmlFor="referenceUrl"
           className="block meta-label text-text-heading mb-2"
         >
-          Reference URL (Optional)
+          {isAcademy
+            ? "Portfolio / ArtStation / Reel URL (Optional)"
+            : "Reference URL (Optional)"}
         </label>
         <input
           id="referenceUrl"

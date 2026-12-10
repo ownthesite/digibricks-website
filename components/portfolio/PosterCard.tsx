@@ -37,6 +37,7 @@ export function PosterCard({
   return (
     <Link
       href={`/work/${project.slug}`}
+      data-cursor="view"
       className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson"
     >
       {/* Sharp 2:3 Uncropped Poster Plate */}

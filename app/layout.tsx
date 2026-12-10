@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Barlow_Condensed, JetBrains_Mono, Manrope } from "next/font/google";
+import { Barlow_Condensed, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { ShowreelProvider } from "@/components/media/ShowreelContext";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { CinematicCursor } from "@/components/motion/CinematicCursor";
 import {
   buildOrganizationJsonLd,
   getSiteUrl,
@@ -19,11 +20,11 @@ const barlowCondensed = Barlow_Condensed({
   variable: "--font-barlow-condensed",
 });
 
-const manrope = Manrope({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-manrope",
+  variable: "--font-inter",
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -69,12 +70,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${barlowCondensed.variable} ${manrope.variable} ${jetbrainsMono.variable} antialiased`}
+      className={`${barlowCondensed.variable} ${inter.variable} ${jetbrainsMono.variable} antialiased`}
     >
       <body className="min-h-screen flex flex-col bg-bg-primary text-text-body">
         <ThemeProvider>
           <ShowreelProvider>
+            <CinematicCursor />
             <a
               href="#main-content"
               className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-crimson focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"

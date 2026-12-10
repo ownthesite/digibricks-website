@@ -98,6 +98,7 @@ export function Header() {
           <ThemeToggle overHero={isHomeTop} />
           <Link
             href="/contact"
+            data-cursor="magnetic"
             className={cn(
               "inline-flex h-9 items-center justify-center px-4 text-[12px] font-semibold uppercase tracking-[0.14em] transition-colors",
               isHomeTop

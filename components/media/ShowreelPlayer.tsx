@@ -22,9 +22,10 @@ export function ShowreelPlayer({
   return (
     <button
       type="button"
+      data-cursor="play"
       onClick={() => openVideo(video)}
       className={cn(
-        "group relative w-full overflow-hidden border border-[#26262B] bg-[#09090B] text-left cursor-pointer focus-visible:ring-2 focus-visible:ring-crimson",
+        "group relative w-full overflow-hidden border border-border-subtle bg-[#0B0B0D] text-left cursor-pointer focus-visible:ring-2 focus-visible:ring-crimson",
         aspect === "video" ? "aspect-video" : "aspect-[21/9]",
         className
       )}

@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/metadata";
 import { HeroSection } from "@/components/sections/HeroSection";
-import { FeaturedWorksSection } from "@/components/sections/FeaturedWorksSection";
-import { StudioIntroSection } from "@/components/sections/StudioIntroSection";
-import { ServicesSection } from "@/components/sections/ServicesSection";
+import { ProofStackSection } from "@/components/sections/ProofStackSection";
+import { DiscoveryGallerySection } from "@/components/sections/DiscoveryGallerySection";
 import { BreakdownsSection } from "@/components/sections/BreakdownsSection";
+import { ServicesSection } from "@/components/sections/ServicesSection";
 import { AwardsSection } from "@/components/sections/AwardsSection";
-import { CollaboratorsSection } from "@/components/sections/CollaboratorsSection";
-import { AcademyPromoSection } from "@/components/sections/AcademyPromoSection";
+import { StudioIntroSection } from "@/components/sections/StudioIntroSection";
 import { FinalCtaSection } from "@/components/sections/FinalCtaSection";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -21,13 +20,12 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
-      <FeaturedWorksSection />
+      <ProofStackSection />
+      <DiscoveryGallerySection />
       <BreakdownsSection />
       <ServicesSection />
       <AwardsSection />
-      <AcademyPromoSection />
       <StudioIntroSection />
-      <CollaboratorsSection />
       <FinalCtaSection />
     </>
   );

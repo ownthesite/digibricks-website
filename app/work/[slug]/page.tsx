@@ -11,6 +11,8 @@ import {
 import { buildPageMetadata } from "@/lib/metadata";
 import { PosterCard } from "@/components/portfolio/PosterCard";
 import { ShowreelPlayer } from "@/components/media/ShowreelPlayer";
+import { VfxBreakdownSlider } from "@/components/media/VfxBreakdownSlider";
+import { VERIFIED_BREAKDOWNS } from "@/content/breakdowns";
 import { FinalCtaSection } from "@/components/sections/FinalCtaSection";
 
 export function generateStaticParams() {
@@ -181,6 +183,26 @@ export default async function ProjectDetailPage({
                     Official VFX Breakdown &amp; Reel
                   </h2>
                   <ShowreelPlayer video={project.video} />
+                </div>
+              ) : null}
+
+              {VERIFIED_BREAKDOWNS.filter((b) => b.filmSlug === project.slug).length > 0 ? (
+                <div className="space-y-6 pt-2">
+                  <div className="border-t border-border-subtle pt-6">
+                    <p className="meta-label text-crimson-text mb-1">
+                      Interactive Frame Reveal
+                    </p>
+                    <h2 className="font-display text-3xl font-bold uppercase text-text-heading">
+                      Before &amp; After Plate Comparisons
+                    </h2>
+                  </div>
+                  <div className="space-y-10">
+                    {VERIFIED_BREAKDOWNS.filter((b) => b.filmSlug === project.slug).map(
+                      (pair) => (
+                        <VfxBreakdownSlider key={pair.id} pair={pair} />
+                      )
+                    )}
+                  </div>
                 </div>
               ) : null}
 

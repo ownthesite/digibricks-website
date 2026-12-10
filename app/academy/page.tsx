@@ -126,10 +126,6 @@ export default function AcademyPage() {
                   </li>
                 ))}
               </ul>
-
-              <p className="border-t border-border-subtle pt-4 text-xs leading-relaxed text-text-muted">
-                {ACADEMY.admissionsStatusNote}
-              </p>
             </div>
 
             <div id="academy-enquiry" className="lg:col-span-7">
