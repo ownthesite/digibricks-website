@@ -203,3 +203,23 @@ video[data-hero-bg-video="true"]::-webkit-media-controls-overlay-play-button {
   opacity: 0 !important;
   pointer-events: none !important;
 }
+
+/* Unified custom desktop cursor: hide native cursor only while CinematicCursor is active */
+@media (hover: hover) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor
+    input:not([type="range"]):not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  html.has-custom-cursor select,
+  html.has-custom-cursor iframe {
+    cursor: auto !important;
+  }
+}

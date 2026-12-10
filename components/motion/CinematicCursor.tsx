@@ -12,16 +12,18 @@ import { ArrowUpRight, MoveHorizontal, Play } from "lucide-react";
 type CursorMode = "default" | "view" | "play" | "drag" | "link" | "magnetic";
 type CursorTone = "crimson" | "dark" | "light";
 
-const DOT_SPRING = { stiffness: 900, damping: 42, mass: 0.25 };
-const RING_SPRING = { stiffness: 280, damping: 28, mass: 0.55 };
+const RING_SPRING = { stiffness: 820, damping: 42, mass: 0.22 };
+const NATIVE_INPUT_SELECTOR =
+  'input:not([type="range"]):not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable="true"], iframe';
 
 /**
- * Global desktop VFX reticle cursor using Motion values (zero per-move React re-renders).
- * Automatically hides on touch devices, reduced-motion, form inputs, and video/iframes.
+ * Unified desktop circular cursor using Motion values (zero per-move React re-renders).
+ * Hides native cursor only while active; disabled on touch devices, reduced-motion,
+ * and form/text/iframe areas.
  */
 export function CinematicCursor() {
   const prefersReducedMotion = useReducedMotion();
-  const [enabled, setEnabled] = useState(false);
+  const [finePointer, setFinePointer] = useState(false);
   const [mode, setMode] = useState<CursorMode>("default");
   const [tone, setTone] = useState<CursorTone>("crimson");
   const [visible, setVisible] = useState(false);
@@ -37,38 +39,48 @@ export function CinematicCursor() {
   const scaleY = useMotionValue(1);
   const rotateDeg = useMotionValue(0);
 
-  const dotX = useSpring(rawX, DOT_SPRING);
-  const dotY = useSpring(rawY, DOT_SPRING);
   const ringX = useSpring(rawX, RING_SPRING);
   const ringY = useSpring(rawY, RING_SPRING);
-  const smoothScaleX = useSpring(scaleX, { stiffness: 320, damping: 24 });
-  const smoothScaleY = useSpring(scaleY, { stiffness: 320, damping: 24 });
+  const smoothScaleX = useSpring(scaleX, { stiffness: 480, damping: 30 });
+  const smoothScaleY = useSpring(scaleY, { stiffness: 480, damping: 30 });
 
   useEffect(() => {
-    if (prefersReducedMotion) return;
-    const finePointerMq = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const updateCapable = () => setEnabled(finePointerMq.matches);
-    updateCapable();
-    finePointerMq.addEventListener("change", updateCapable);
-    return () => finePointerMq.removeEventListener("change", updateCapable);
-  }, [prefersReducedMotion]);
+    try {
+      const finePointerMq = window.matchMedia("(hover: hover) and (pointer: fine)");
+      const updateCapable = () => setFinePointer(finePointerMq.matches);
+      updateCapable();
+      finePointerMq.addEventListener("change", updateCapable);
+      return () => finePointerMq.removeEventListener("change", updateCapable);
+    } catch {
+      return undefined;
+    }
+  }, []);
+
+  const isCursorActive = finePointer && !prefersReducedMotion;
 
   useEffect(() => {
-    if (!enabled) return;
+    const root = document.documentElement;
+    if (!isCursorActive) {
+      root.classList.remove("has-custom-cursor");
+      return;
+    }
 
     let idleTimer: number | null = null;
+    root.classList.add("has-custom-cursor");
 
     const resetStretch = () => {
       scaleX.set(1);
       scaleY.set(1);
     };
 
-    const detectContext = (target: EventTarget | null): { nextMode: CursorMode; nextTone: CursorTone; hide: boolean } => {
+    const detectContext = (
+      target: EventTarget | null
+    ): { nextMode: CursorMode; nextTone: CursorTone; hide: boolean } => {
       if (!(target instanceof Element)) {
         return { nextMode: "default", nextTone: "crimson", hide: false };
       }
 
-      if (target.closest("input, textarea, select, [contenteditable='true'], iframe")) {
+      if (target.closest(NATIVE_INPUT_SELECTOR)) {
         return { nextMode: "default", nextTone: "crimson", hide: true };
       }
 
@@ -76,7 +88,13 @@ export function CinematicCursor() {
       let nextMode: CursorMode = "default";
       if (explicitCursor) {
         const val = explicitCursor.dataset.cursor;
-        if (val === "view" || val === "play" || val === "drag" || val === "link" || val === "magnetic") {
+        if (
+          val === "view" ||
+          val === "play" ||
+          val === "drag" ||
+          val === "link" ||
+          val === "magnetic"
+        ) {
           nextMode = val;
         }
       } else if (target.closest("a[href]")) {
@@ -85,8 +103,12 @@ export function CinematicCursor() {
         nextMode = "magnetic";
       }
 
-      const darkSurface = target.closest("[data-cursor-surface='dark'], [data-surface='dark']");
-      const lightSurface = target.closest("[data-cursor-surface='light'], [data-surface='light']");
+      const darkSurface = target.closest(
+        "[data-cursor-surface='dark'], [data-surface='dark']"
+      );
+      const lightSurface = target.closest(
+        "[data-cursor-surface='light'], [data-surface='light']"
+      );
       let nextTone: CursorTone = "crimson";
       if (nextMode === "view" || nextMode === "play" || nextMode === "drag") {
         nextTone = "crimson";
@@ -95,10 +117,29 @@ export function CinematicCursor() {
       } else if (lightSurface) {
         nextTone = "dark";
       } else {
-        nextTone = document.documentElement.classList.contains("dark") ? "light" : "dark";
+        nextTone = root.classList.contains("dark") ? "light" : "dark";
       }
 
       return { nextMode, nextTone, hide: false };
+    };
+
+    const applyContext = (
+      target: EventTarget | null
+    ) => {
+      const { nextMode, nextTone, hide } = detectContext(target);
+      const shouldShow = !hide;
+      if (visibleRef.current !== shouldShow) {
+        visibleRef.current = shouldShow;
+        setVisible(shouldShow);
+      }
+      if (lastModeRef.current !== nextMode) {
+        lastModeRef.current = nextMode;
+        setMode(nextMode);
+      }
+      if (lastToneRef.current !== nextTone) {
+        lastToneRef.current = nextTone;
+        setTone(nextTone);
+      }
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -113,9 +154,9 @@ export function CinematicCursor() {
       const dy = e.clientY - lastPosRef.current.y;
       lastPosRef.current = { x: e.clientX, y: e.clientY, t: now };
 
-      const speed = Math.min(Math.hypot(dx, dy) / dt, 2.2);
-      if (lastModeRef.current === "default" && speed > 0.25) {
-        const stretch = 1 + speed * 0.14;
+      const speed = Math.min(Math.hypot(dx, dy) / dt, 2.0);
+      if (lastModeRef.current === "default" && speed > 0.35) {
+        const stretch = 1 + speed * 0.1;
         scaleX.set(stretch);
         scaleY.set(1 / Math.sqrt(stretch));
         rotateDeg.set((Math.atan2(dy, dx) * 180) / Math.PI);
@@ -124,42 +165,15 @@ export function CinematicCursor() {
       }
 
       if (idleTimer !== null) window.clearTimeout(idleTimer);
-      idleTimer = window.setTimeout(resetStretch, 90);
+      idleTimer = window.setTimeout(resetStretch, 80);
 
-      const { nextMode, nextTone, hide } = detectContext(e.target);
-
-      const shouldShow = !hide;
-      if (visibleRef.current !== shouldShow) {
-        visibleRef.current = shouldShow;
-        setVisible(shouldShow);
-      }
-      if (lastModeRef.current !== nextMode) {
-        lastModeRef.current = nextMode;
-        setMode(nextMode);
-      }
-      if (lastToneRef.current !== nextTone) {
-        lastToneRef.current = nextTone;
-        setTone(nextTone);
-      }
+      applyContext(e.target);
     };
 
     const onScrollUpdateContext = () => {
       if (!visibleRef.current) return;
       const el = document.elementFromPoint(rawX.get(), rawY.get());
-      const { nextMode, nextTone, hide } = detectContext(el);
-      const shouldShow = !hide;
-      if (visibleRef.current !== shouldShow) {
-        visibleRef.current = shouldShow;
-        setVisible(shouldShow);
-      }
-      if (lastModeRef.current !== nextMode) {
-        lastModeRef.current = nextMode;
-        setMode(nextMode);
-      }
-      if (lastToneRef.current !== nextTone) {
-        lastToneRef.current = nextTone;
-        setTone(nextTone);
-      }
+      applyContext(el);
     };
 
     const onLeave = () => {
@@ -167,21 +181,27 @@ export function CinematicCursor() {
       setVisible(false);
     };
 
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("scroll", onScrollUpdateContext, { passive: true });
-    document.documentElement.addEventListener("pointerleave", onLeave);
-    window.addEventListener("blur", onLeave);
+    try {
+      window.addEventListener("pointermove", onPointerMove, { passive: true });
+      window.addEventListener("scroll", onScrollUpdateContext, { passive: true });
+      root.addEventListener("pointerleave", onLeave);
+      window.addEventListener("blur", onLeave);
+    } catch {
+      root.classList.remove("has-custom-cursor");
+      return;
+    }
 
     return () => {
+      root.classList.remove("has-custom-cursor");
       if (idleTimer !== null) window.clearTimeout(idleTimer);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("scroll", onScrollUpdateContext);
-      document.documentElement.removeEventListener("pointerleave", onLeave);
+      root.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("blur", onLeave);
     };
-  }, [enabled, rawX, rawY, scaleX, scaleY, rotateDeg]);
+  }, [isCursorActive, rawX, rawY, scaleX, scaleY, rotateDeg]);
 
-  if (!enabled) return null;
+  if (!isCursorActive) return null;
 
   const ringSize =
     mode === "view"
@@ -212,8 +232,8 @@ export function CinematicCursor() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden"
     >
-      {/* Outer spring ring / contextual reticle */}
       <motion.div
+        data-custom-cursor="ring"
         style={{
           x: ringX,
           y: ringY,
@@ -230,9 +250,9 @@ export function CinematicCursor() {
           scale: mode === "magnetic" ? 0.92 : 1,
         }}
         transition={{
-          width: { type: "spring", stiffness: 360, damping: 28 },
-          height: { type: "spring", stiffness: 360, damping: 28 },
-          opacity: { duration: 0.16 },
+          width: { type: "spring", stiffness: 460, damping: 32 },
+          height: { type: "spring", stiffness: 460, damping: 32 },
+          opacity: { duration: 0.14 },
         }}
         className={`fixed left-0 top-0 flex items-center justify-center rounded-full border transition-colors duration-200 ${ringColorClass}`}
       >
@@ -254,22 +274,6 @@ export function CinematicCursor() {
           <ArrowUpRight className="h-3.5 w-3.5 text-crimson" />
         )}
       </motion.div>
-
-      {/* Small central pointer dot */}
-      <motion.div
-        style={{
-          x: dotX,
-          y: dotY,
-          translateX: "-50%",
-          translateY: "-50%",
-        }}
-        animate={{
-          opacity: visible && !isExpanded ? 1 : 0,
-          scale: mode === "magnetic" ? 0.5 : 1,
-        }}
-        transition={{ duration: 0.12 }}
-        className="fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-crimson"
-      />
     </div>
   );
 }
